@@ -1,4 +1,4 @@
-:jbake-title: Flow Logix Starter CLI
+:jbake-title: JStarter: Flow Logix Starter CLI
 :jbake-type: page_toc
 :jbake-status: published
 :jbake-keywords: flowlogix starter cli project generator jakarta ee
@@ -8,21 +8,111 @@
 [[section-introduction]]
 == Create a standards-based project from the command line
 
-The `jstarter` command-line client generates the same simple, batteries-included
-Jakarta EE project as the
+JStarter is a command-line tool that creates complete, testable Java and Jakarta EE
+projects. Its `jstarter` command generates the same simple, batteries-included project as the
 link:https://docs.flowlogix.com/starter[web starter^]. The generated application follows standard Java, Jakarta EE, and Maven
-conventions. It is suitable as a starting point for any application, not just
-projects using Flow Logix products.
+conventions. It is suitable as a starting point for any application from any developer or company, not just projects using Flow Logix products.
 
 Use the CLI when you prefer a terminal workflow or want to create projects from
-scripts. It downloads and unpacks the project locally, avoiding manual setup of
-the Maven build and selected integrations.
+scripts. The starter server generates the project, and the CLI downloads and
+unpacks it. The project comes with its `pom.xml` and the integrations you select
+already configured, ready to build with the included Maven wrapper.
+
+JStarter is open source, under the Apache License 2.0. Its
+link:https://github.com/flowlogix/apps/tree/main/starter-generator/cli[source code^] is on GitHub.
 
 [[section-install]]
 == Install the CLI
 
-Install `jstarter` with SDKMAN!, Homebrew or another supported package manager.
-Then display the available options and server-provided defaults:
+Choose the instructions for your platform:
+
+* <<section-install-macos,macOS on Apple silicon>>
+* <<section-install-debian,Debian and Ubuntu>>
+* <<section-install-rpm,Fedora, RHEL, Rocky Linux, AlmaLinux and Amazon Linux>>
+* <<section-install-windows,Windows>>
+* <<section-install-jbang,Any platform with Java, using JBang>>
+* <<section-install-sdkman,SDKMAN! (not available yet)>>
+
+The Homebrew, APT and Yum/DNF packages are native executables, which do not need Java to run.
+Generating a project needs access to the starter server, and building the
+generated project needs Java.
+
+[[section-install-requirements]]
+=== Supported platforms
+
+[cols="1,2",options="header"]
+|===
+|Platform |Native executable
+
+|macOS
+|Apple silicon (arm64) only. Intel (x64) Macs are not supported.
+
+|Linux
+|x64 and arm64, with glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+, RHEL, Rocky Linux and AlmaLinux 9+,
+Amazon Linux 2023, or current Fedora. Older distributions, and those based on musl such as Alpine, are not supported.
+
+|Windows
+|x64 (packages are waiting for review, see <<section-install-windows>>)
+|===
+
+[[section-install-macos]]
+=== macOS and Linux with Homebrew
+
+[source,shell]
+----
+brew install flowlogix/tap/jstarter
+----
+
+[[section-install-debian]]
+=== Debian and Ubuntu
+
+[source,shell]
+----
+curl -fsSL https://dl.flowlogix.com/flowlogix.asc | sudo gpg --dearmor --yes -o /etc/apt/keyrings/flowlogix.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/flowlogix.gpg] https://dl.flowlogix.com/apt/jstarter ./' | sudo tee /etc/apt/sources.list.d/jstarter.list
+sudo apt update && sudo apt install -y jstarter
+----
+
+[[section-install-rpm]]
+=== Fedora, RHEL, Rocky Linux, AlmaLinux and Amazon Linux
+
+[source,shell]
+----
+sudo curl -fsSL -o /etc/yum.repos.d/jstarter.repo https://dl.flowlogix.com/dnf/jstarter.repo
+sudo dnf install -y jstarter
+----
+
+[[section-install-windows]]
+=== Windows
+
+Use <<section-install-jbang,JBang>> for now. The `winget` and Chocolatey packages
+have been submitted and are waiting for review.
+
+[[section-install-jbang]]
+=== Any platform with JBang
+
+link:https://www.jbang.dev/download/[JBang^] runs the Java version of `jstarter`, on Java 25 or newer:
+
+[source,shell]
+----
+jbang app install jstarter@flowlogix
+----
+
+If `jstarter` is not found afterwards, run `jbang app setup` once and open a new terminal.
+To update to a new release, run `jbang app install --fresh --force jstarter@flowlogix`.
+
+[[section-install-sdkman]]
+=== SDKMAN!
+
+NOTE: `jstarter` is not available from SDKMAN! yet, so `sdk install jstarter` does not work.
+We are working on getting it listed. SDKMAN! gives new tools some time before listing them, so the
+link:https://github.com/sdkman/sdkman-contrib/pull/21[pull request to list it^] is closed for now.
+If you use `jstarter` and would install it from SDKMAN!, please comment there on how you use it and on which platform.
+
+[[section-install-verify]]
+=== Verify the installation
+
+Display the available options and server-provided defaults:
 
 [source,shell]
 ----

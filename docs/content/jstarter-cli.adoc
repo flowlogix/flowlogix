@@ -1,4 +1,4 @@
-:jbake-title: JStarter: Flow Logix Starter CLI
+:jbake-title: JStarter: Java and Jakarta EE Starter CLI
 :jbake-type: page_toc
 :jbake-status: published
 :jbake-keywords: flowlogix starter cli project generator jakarta ee

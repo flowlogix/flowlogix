@@ -1,4 +1,4 @@
-:jbake-title: Jakarta EE Project Starter
+:jbake-title: Java and Jakarta EE Project Starter
 :jbake-type: page_toc
 :jbake-status: published
 :jbake-keywords: flowlogix starter project generator jakarta ee

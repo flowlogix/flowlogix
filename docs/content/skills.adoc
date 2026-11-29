@@ -35,13 +35,13 @@ npx skills add flowlogix/skills
 .As a Claude Code plugin
 ----
 claude plugin marketplace add flowlogix/skills
-claude plugin install flowlogix@flowlogix
+claude plugin install jstarter@flowlogix
 ----
 [source,shell]
 .With none of these (for Claude Code, replace .agents with .claude)
 ----
 mkdir -p .agents/skills && curl -fsSL https://github.com/flowlogix/skills/archive/main.tar.gz |
-    tar -xz -C .agents/skills --strip-components 2 skills-main/skills
+    tar -xz -C .agents/skills --strip-components 4 skills-main/plugins/jstarter/skills
 ----
 
 You can also ask your coding agent to install the skills from https://github.com/flowlogix/skills.

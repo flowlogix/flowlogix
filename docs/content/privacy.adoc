@@ -1,0 +1,62 @@
+:jbake-title: Flow Logix Privacy Policy
+:jbake-type: page_toc
+:jbake-status: published
+:jbake-keywords: flowlogix jstarter privacy policy
+
+:toc:
+
+[[section-introduction]]
+== Privacy policy
+
+We respect your privacy. This policy covers JStarter: its website at
+https://start.flowlogix.com, its CLI and its agent skills and plugin. It also covers this
+documentation site and the Flow Logix contact form.
+
+_Last updated: November 29, 2026_
+
+[[section-skills]]
+== Agent skills and plugin
+
+The skills are instructions for your coding agent. They include no program, need no account, and
+don't send us your conversations, source code or files.
+
+While following them, your agent may download a project from start.flowlogix.com, as described below.
+It may also get files from others, such as Maven Central and GitHub, whose own policies apply.
+
+[[section-starter]]
+== JStarter website and CLI
+
+To generate a project, the website, the CLI or your agent sends its options to start.flowlogix.com.
+Examples are the Maven coordinates, the package and the project's name. Nothing else about your project is sent.
+Don't put personal or confidential information in the options.
+
+* *Generated projects* are cached on our server under their options for about 4 hours.
+* *Access logs* record requests, including the IP address, the time and the requested address. When the
+project is downloaded from a URL, as the CLI and agents do, that address contains the options.
+We use the logs to operate, secure and troubleshoot the service. They are kept for about 50 days.
+* *Cookies:* the website uses session cookies, which it needs to work. The CLI uses none.
+
+The website loads a style sheet from link:https://www.jsdelivr.com[jsDelivr^], which receives your IP address.
+
+[[section-docs]]
+== Documentation site
+
+Pages of this site load an image from link:https://scarf.sh[Scarf^], which gives us statistics about visits,
+and files from link:https://www.jsdelivr.com[jsDelivr^]. Both receive your IP address.
+
+[[section-contact-form]]
+== Contact form
+
+Your contact information is used solely for internal company purposes, to respond to your inquiry and
+provide you with information about our services. We do not share it with any third parties.
+
+[[section-sharing]]
+== Sharing
+
+We do not sell your information, or share project options or access logs with third parties, unless the law requires it.
+Services that the pages load files from, named above, receive requests directly from your browser.
+
+[[section-contact]]
+== Questions
+
+Ask with the link:https://flowlogix.com/contact[contact form^].

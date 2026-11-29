@@ -140,7 +140,7 @@ The main options are:
 
 * `-g, --group` sets the Maven group ID. The default is `com.example`.
 * `-a, --artifact` sets the Maven artifact ID and project directory name. The default is `starter`.
-* `-p, --package` sets the base Java package. The default is `com.example.starter`.
+* `-p, --package` sets the base Java package. The default is the group and artifact, such as `com.acme.inventory`.
 * `-o, --output-dir` sets the parent directory for the generated project. The default is the current directory.
 * `--baseType` and other archetype properties configure the generated project. Use `--help` to display the current options and defaults.
 

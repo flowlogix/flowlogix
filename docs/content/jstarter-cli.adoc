@@ -146,4 +146,12 @@ The main options are:
 
 Use `--dry-run` to inspect the equivalent `curl` request without generating a
 project. Use `--json` to get the output directory and next command as JSON,
-making it easier to integrate generation into scripts.
+making it easier to integrate generation into scripts. With `--dry-run`, it also has
+the commands that download and unpack the project.
+
+Use `--help --json` to read the options and their defaults:
+
+[source,shell]
+----
+jstarter --help --json | jq -r .baseType.default
+----

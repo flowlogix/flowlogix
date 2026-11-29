@@ -7,7 +7,7 @@
 
 [[section-introduction]]
 == Introduction to Flow Logix Maven Parent POM
-Dramatically simplifies the development of applications by using the parent POM. +
+Dramatically simplifies Maven build configuration by using the parent POM. +
 Supports Maven 4 and 3.
 
 [[section-overview]]
@@ -52,6 +52,19 @@ The `quarkus-pom` module builds on `infra-pom` and configures a project for Quar
 - *Quarkus Maven Plugin*: Registered as an extension, so projects can use `quarkus` packaging and goals such as `quarkus:dev`.
 - *Jakarta EE*: Adds the Jakarta EE Web API and imports the Jakarta EE BOM.
 - *Native Image*: The `native` profile, activated with `-Dnative`, builds a native executable.
+
+[source,shell]
+.Run in development mode with live reload
+----
+./mvnw quarkus:dev
+----
+[source,shell]
+.Build a native executable
+----
+./mvnw package -Dnative
+----
+
+The `server-*` profiles above do not apply to Quarkus. Versions of Quarkus extensions come from a BOM that your project imports, such as `com.flowlogix:flowlogix-quarkus-bom` or `io.quarkus.platform:quarkus-bom`.
 
 === `checkstyle`
 
@@ -138,7 +151,7 @@ Now you can run the tests and generate the report with the following commands
 [source,shell]
 .Run tests and record the code coverage data
 ----
-mvn verify -Dmaven.build.cache.enabled=false -Ppayara-server-local,coverage
+mvn verify -Dmaven.build.cache.enabled=false -Pserver-local,coverage
 ----
 [source,shell]
 .Generate the merged report from both unit tests and integration tests inside all modules
@@ -149,7 +162,7 @@ mvn -N -Pcoverage initialize jacoco:dump jacoco:merge jacoco:report -DjacocoPort
 [[section-variables]]
 == `infra-pom` Variables
 
-The `infra-pom` module defines the following properties. Where a plugin has its own standard property, it is listed in parentheses; either name can be used in your POM or with `-D`.
+The `infra-pom` module defines the following properties. Where a plugin has its own standard property, it is listed in parentheses, and either name can be used in your POM or with `-D`.
 
 |===
 | Variable | Description
@@ -221,10 +234,10 @@ The `infra-pom` module defines the following properties. Where a plugin has its 
 | The annotation processing mode for the compiler.
 
 | `junit5.parallel.tests.enabled`
-| Whether to enable parallel tests for JUnit 5.
+| Whether to enable parallel tests for JUnit Jupiter.
 
 | `junit5.parallel.tests.mode`
-| The parallel test mode for JUnit 5.
+| The parallel test mode for JUnit Jupiter.
 
 | `test.parallel`
 | The parallel mode for tests.
@@ -340,7 +353,7 @@ The `payara-pom` and `glassfish-pom` module define the following properties:
 | The version of Payara to use.
 
 | `glassfish.version`
-| The version of Payara to use.
+| The version of GlassFish to use.
 
 | `root.basedir`
 | The base directory of the root project.
@@ -381,8 +394,8 @@ A: This is a general-purpose parent POM that can be used for any project. It is 
 Q: How is this different from basepom.org or other base POM projects? +
 A: This POM is designed to be minimal and flexible, with a focus on aggressively reducing the size of your project's POM. It does not include unnecessary dependencies or plugins, and it is designed to work with Maven 4. It also includes features that are not available in other base POM projects, such as support for Payara Platform and Testcontainers.
 
-Q: Which one do I choose? `infra`, `payara` or `base`? +
-A: The `base` POM is minimal and can be used for any project. The `infra` POM is opinionated with many features and preconfigured defaults, while the `payara` POM is for projects that use Payara Platform. If you are not sure which one to use, start with the `base` POM.
+Q: Which one do I choose? `base`, `infra`, `payara`, `glassfish` or `quarkus`? +
+A: The `base` POM is minimal and can be used for any project. The `infra` POM is opinionated with many features and preconfigured defaults. The `payara` and `glassfish` POMs are for Jakarta EE projects that run on those servers, and the `quarkus` POM is for Quarkus applications. If you are not sure which one to use, start with the `base` POM.
 
 Q: I already have a parent POM, can I use this one? +
 A: Yes, you can use this POM as a parent POM for your project's parent POM. Then, you can remove all the dependencies and plugins that you do not need. This POM is designed to be flexible and can be used as a starting point for your own parent POM.

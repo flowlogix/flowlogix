@@ -99,7 +99,7 @@ jbang app install jstarter@flowlogix
 ----
 
 If `jstarter` is not found afterwards, run `jbang app setup` once and open a new terminal.
-To update to a new release, run `jbang app install --fresh --force jstarter@flowlogix`.
+To update to a new release, run `jbang --fresh jstarter@flowlogix --version`.
 
 [[section-install-sdkman]]
 === SDKMAN!

@@ -19,12 +19,32 @@ link:https://github.com/flowlogix/skills[flowlogix/skills repository^].
 [[section-installation]]
 == Install the skills
 
-From your project directory, run:
+From your project directory, run one of these:
 
 [source,shell]
+.With the GitHub CLI, 2.90 or newer
+----
+gh skill install flowlogix/skills --all
+----
+[source,shell]
+.With Node.js, 22.20 or newer
 ----
 npx skills add flowlogix/skills
 ----
+[source,shell]
+.As a Claude Code plugin
+----
+claude plugin marketplace add flowlogix/skills
+claude plugin install flowlogix@flowlogix
+----
+[source,shell]
+.With none of these (for Claude Code, replace .agents with .claude)
+----
+mkdir -p .agents/skills && curl -fsSL https://github.com/flowlogix/skills/archive/main.tar.gz |
+    tar -xz -C .agents/skills --strip-components 2 skills-main/skills
+----
+
+You can also ask your coding agent to install the skills from https://github.com/flowlogix/skills.
 
 Then ask your coding agent to create a project or maintain its build. The
 starter creates a simple, standards-based Jakarta EE application for general

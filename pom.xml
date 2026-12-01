@@ -15,7 +15,7 @@
     <parent>
         <groupId>com.flowlogix</groupId>
         <artifactId>payara-pom</artifactId>
-        <version>152</version>
+        <version>153</version>
     </parent>
 
     <properties>
@@ -114,7 +114,7 @@
                     <dependency>
                         <groupId>org.apache.groovy</groupId>
                         <artifactId>groovy-all</artifactId>
-                        <version>6.0.0</version>
+                        <version>6.0.1</version>
                         <scope>runtime</scope>
                         <type>pom</type>
                     </dependency>

@@ -29,6 +29,7 @@ Choose the instructions for your platform:
 * <<section-install-macos,macOS on Apple silicon>>
 * <<section-install-debian,Debian and Ubuntu>>
 * <<section-install-rpm,Fedora, RHEL, Rocky Linux, AlmaLinux and Amazon Linux>>
+* <<section-install-musl,Alpine and other musl-based Linux>>
 * <<section-install-windows,Windows>>
 * <<section-install-jbang,Any platform with Java, using JBang>>
 * <<section-install-sdkman,SDKMAN! (not available yet)>>
@@ -49,10 +50,15 @@ generated project needs Java.
 
 |Linux
 |x64 and arm64, with glibc 2.34 or newer: Ubuntu 22.04+, Debian 12+, RHEL, Rocky Linux and AlmaLinux 9+,
-Amazon Linux 2023, or current Fedora. Older distributions, and those based on musl such as Alpine, are not supported.
+Amazon Linux 2023, or current Fedora. Older glibc distributions are not supported by these packages.
+
+|Linux with musl, such as Alpine
+|x64 only, as a statically linked executable. It has no dependencies, so it runs on any x64 Linux, but it is
+not in the package repositories. See <<section-install-musl>>.
 
 |Windows
-|x64 (packages are waiting for review, see <<section-install-windows>>)
+|x64 (packages are waiting for review, see <<section-install-windows>>). The zip includes the Visual C++ runtime
+that the executable needs, so there is nothing else to install.
 |===
 
 [[section-install-macos]]
@@ -82,11 +88,23 @@ sudo curl -fsSL -o /etc/yum.repos.d/jstarter.repo https://dl.flowlogix.com/dnf/j
 sudo dnf install -y jstarter
 ----
 
+[[section-install-musl]]
+=== Alpine and other musl-based Linux on x64
+
+Download `jstarter-<version>-linux-musl-x86_64.zip` from the
+link:https://github.com/flowlogix/apps/releases[GitHub releases^] (look for the `jstarter-v<version>` tags),
+unzip it, and run `jstarter-<version>/bin/jstarter`. The executable is statically linked, so it also runs on
+glibc-based Linux distributions that are too old for the packages above.
+
 [[section-install-windows]]
 === Windows
 
 Use <<section-install-jbang,JBang>> for now. The `winget` and Chocolatey packages
 have been submitted and are waiting for review.
+
+The Windows zip on the GitHub releases includes the Visual C++ runtime files (`vcruntime140.dll` and
+`vcruntime140_1.dll`) next to `jstarter.exe`. Keep them in the same folder. Without them, a Windows
+installation that lacks the Visual C++ Redistributable exits silently with code `-1073741515`.
 
 [[section-install-jbang]]
 === Any platform with JBang

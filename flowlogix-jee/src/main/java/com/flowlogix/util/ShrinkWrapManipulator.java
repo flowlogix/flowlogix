@@ -546,9 +546,11 @@ public class ShrinkWrapManipulator {
             LogManager.getLogManager().updateConfiguration(
                     // first one is the maven rc-3 and later
                     // second one is the pre-rc-3 logger
+                    // third one is the "cached from a remote repository ID that is unavailable" INFO message
                     new ByteArrayInputStream("""
                             org.apache.maven.impl.resolver.DefaultArtifactDescriptorReader.level=SEVERE
                             org.apache.maven.internal.impl.resolver.DefaultArtifactDescriptorReader.level=SEVERE
+                            org.eclipse.aether.internal.impl.DefaultArtifactResolver.level=WARNING
                             """.getBytes()),
                     key -> (oldValue, newValue) -> newValue != null ? newValue : oldValue);
             redirectConsoleLoggingToStdout();

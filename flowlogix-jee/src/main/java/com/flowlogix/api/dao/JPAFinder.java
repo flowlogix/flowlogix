@@ -20,6 +20,7 @@ import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -98,6 +99,42 @@ public interface JPAFinder<TT> {
      * @return row count
      */
     long count(Consumer<CountQueryCriteria<TT>> countQueryCriteria);
+
+    /**
+     * Creates a query that selects the entity, customized by the given function.
+     * <p>
+     * Implementation of the API proposed for Jakarta Persistence,
+     * {@code EntityHandler.createQuery(Class, BiConsumer)}, bound to the entity type of this finder.
+     * The function is called exactly once with a new {@link CriteriaQuery},
+     * whose only root and selection is the entity, and with that {@link Root}.
+     * <p>
+     * The same function can be passed to {@link #getResultCount(BiConsumer)} when declared as
+     * {@code BiConsumer<CriteriaQuery<?>, Root<TT>>}, and functions can be combined via
+     * {@link BiConsumer#andThen(BiConsumer)}
+     * <p>
+     * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoCreateQuery"}
+     *
+     * @param criteria customizes the query, i.e. adds restrictions and ordering
+     * @return query
+     */
+    default TypedQuery<TT> createQuery(BiConsumer<? super CriteriaQuery<TT>, ? super Root<TT>> criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return findAll(qc -> criteria.accept(qc.query(), qc.root()));
+    }
+
+    /**
+     * Counts the results of the query customized by the given function.
+     * <p>
+     * Stand-in for {@code TypedQuery.getResultCount()}, which is available starting with Jakarta Persistence 4.0
+     *
+     * @see #createQuery(BiConsumer)
+     * @param criteria customizes the query, i.e. adds restrictions
+     * @return row count
+     */
+    default long getResultCount(BiConsumer<? super CriteriaQuery<Long>, ? super Root<TT>> criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return count(cqc -> criteria.accept(cqc.query(), cqc.root()));
+    }
 
     /**
      * QueryCriteria record contains {@link CriteriaBuilder}, {@link Root} and {@link CriteriaQuery}.

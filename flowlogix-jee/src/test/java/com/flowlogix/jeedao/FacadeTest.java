@@ -22,12 +22,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import jakarta.inject.Qualifier;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import lombok.experimental.Delegate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOfType;
@@ -79,6 +82,27 @@ class FacadeTest implements Serializable {
         when(em.createQuery(any(CriteriaQuery.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of(10L));
         assertThat(new MyControl().findAll().getResultList()).isEqualTo(List.of(10L));
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "MagicNumber"})
+    void createQuery() {
+        var query = mock(TypedQuery.class);
+        when(em.createQuery(any(CriteriaQuery.class))).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(10));
+        when(query.getSingleResult()).thenReturn(1L);
+        var calls = new AtomicInteger();
+        BiConsumer<CriteriaQuery<?>, Root<Integer>> criteria = (cq, root) -> {
+            assertThat(cq).isNotNull();
+            assertThat(root).isNotNull();
+            calls.incrementAndGet();
+        };
+        assertThat(new MyControl().createQuery(criteria.andThen(criteria)).getResultList()).isEqualTo(List.of(10));
+        assertThat(calls).hasValue(2);
+        assertThat(new MyControl().getResultCount(criteria)).isEqualTo(1);
+        assertThat(calls).hasValue(3);
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().createQuery(null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().getResultCount(null));
     }
 
     @Test

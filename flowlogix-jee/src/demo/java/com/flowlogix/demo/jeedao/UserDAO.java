@@ -69,6 +69,23 @@ public class UserDAO {
     // end::daoExtractedParameters[] // @replace regex='.*\n' replacement=""
     // @end
 
+    // @start region="daoComposableFilters"
+    // tag::daoComposableFilters[] // @replace regex='.*\n' replacement=""
+    public CountAndList filteredCountAndList(String fullNamePattern, int zipCode) {
+        // add "where fullName like 'fullNamePattern'" clause
+        QueryEnhancement<UserEntity> byName = QueryEnhancement.filter((cb, user) ->
+                cb.like(user.get(UserEntity_.fullName), fullNamePattern));
+        // add "and zipCode = 'zipCode'" clause, combined with any other filters
+        QueryEnhancement<UserEntity> byZipCode = QueryEnhancement.filter((cb, user) ->
+                cb.equal(user.get(UserEntity_.zipCode), zipCode));
+
+        var filters = byName.andThen(byZipCode);
+        return new CountAndList(jpaFinder.count(filters::accept),
+                jpaFinder.findAll(filters::accept).getResultList());
+    }
+    // end::daoComposableFilters[] // @replace regex='.*\n' replacement=""
+    // @end
+
     // @start region="nativeQuery"
     // tag::nativeQuery[] // @replace regex='.*\n' replacement=""
     public List<UserEntity> findByNative(String sql) {

@@ -37,6 +37,10 @@ class DaoHelperIT {
     void extractedCountAndList() {
         assertThat(userDao.count()).isEqualTo(5);
         assertThat(userDao.countAndList("Cool Cousin")).isEqualTo(userDao.extractedCountAndList("Cool Cousin"));
+        var lovelyNearby = userDao.filteredCountAndList("Lovely%", 68502);
+        assertThat(lovelyNearby.count()).isEqualTo(2);
+        assertThat(lovelyNearby.list()).extracting("userId").containsExactlyInAnyOrder("jprimak", "anya");
+        assertThat(userDao.filteredCountAndList("Lovely%", 10012).count()).isZero();
     }
 
     @Test

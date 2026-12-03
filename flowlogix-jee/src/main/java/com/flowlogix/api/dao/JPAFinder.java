@@ -19,8 +19,11 @@ import com.flowlogix.jeedao.InheritableDaoHelper;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 /**
@@ -155,6 +158,28 @@ public interface JPAFinder<TT> {
      * @param <TT> Entity Type
      */
     interface QueryEnhancement<TT> extends BiConsumer<CriteriaBuilderAndRoot<TT>, CriteriaQuery<?>> {
+        /**
+         * Creates an enhancement that adds a filter (restriction) to the query.
+         * <p>
+         * Unlike calling {@link CriteriaQuery#where} directly, which replaces any existing restriction,
+         * filters created by this method are combined with existing restrictions via {@code AND}.
+         * This allows independent filters to be composed via {@link #andThen(QueryEnhancement)}
+         * <p>
+         * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoComposableFilters"}
+         *
+         * @param predicate creates the filter from {@link CriteriaBuilder} and {@link Root}
+         * @return enhancement that adds the filter to the query
+         * @param <TT> Entity Type
+         */
+        static <TT> QueryEnhancement<TT> filter(BiFunction<CriteriaBuilder, Root<TT>, Predicate> predicate) {
+            Objects.requireNonNull(predicate, "predicate");
+            return (partial, query) -> {
+                Predicate existing = query.getRestriction();
+                Predicate added = predicate.apply(partial.builder(), partial.root());
+                query.where(existing == null ? added : partial.builder().and(existing, added));
+            };
+        }
+
         /**
          * Convenience method reference for use in {@link JPAFinder#findAll(Consumer)}
          * and {@link JPAFinder#findRange(long, long, Consumer)} parameters.

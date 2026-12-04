@@ -22,11 +22,14 @@ import com.flowlogix.demo.jeedao.entities.UserEntity;
 import com.flowlogix.demo.jeedao.entities.UserEntity_;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import lombok.experimental.Delegate;
 import lombok.experimental.ExtensionMethod;
 import org.eclipse.persistence.annotations.BatchFetchType;
 import org.eclipse.persistence.config.QueryHints;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * Demonstrates enhanced queries.
@@ -99,6 +102,37 @@ public class UserDAO {
                 .getResultList();
     }
     // end::daoRestrict[] // @replace regex='.*\n' replacement=""
+    // @end
+
+    // @start region="daoCreateQuery"
+    // tag::daoCreateQuery[] // @replace regex='.*\n' replacement=""
+    public CountAndList countAndPage(String userName, int first, int pageSize) {
+        // add "where fullName = 'userName'" clause
+        BiConsumer<CriteriaQuery<?>, Root<UserEntity>> filter = (query, user) -> query
+                .where(user.get(UserEntity_.fullName).equalTo(userName));
+        // descending order for queries
+        BiConsumer<CriteriaQuery<?>, Root<UserEntity>> orderBy = (query, user) -> query
+                .orderBy(jpaFinder.getEntityManager().get().getCriteriaBuilder()
+                        .desc(user.get(UserEntity_.userId)));
+
+        return new CountAndList(jpaFinder.getResultCount(filter),
+                jpaFinder.createQuery(filter.andThen(orderBy))
+                        .setFirstResult(first).setMaxResults(pageSize)
+                        .getResultList());
+    }
+    // end::daoCreateQuery[] // @replace regex='.*\n' replacement=""
+    // @end
+
+    // @start region="daoExecuteIn"
+    // tag::daoExecuteIn[] // @replace regex='.*\n' replacement=""
+    public List<UserEntity> findByName(String userName) {
+        var em = jpaFinder.getEntityManager().get();
+        return em.getCriteriaBuilder().createQuery(UserEntity.class, (query, user) -> query
+                        .where(user.get(UserEntity_.fullName).equalTo(userName)))
+                .executeIn(em)
+                .getResultList();
+    }
+    // end::daoExecuteIn[] // @replace regex='.*\n' replacement=""
     // @end
 
     // @start region="nativeQuery"

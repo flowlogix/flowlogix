@@ -23,6 +23,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import jakarta.inject.Qualifier;
 import jakarta.persistence.EntityManager;
@@ -86,6 +88,32 @@ class FacadeTest implements Serializable {
         when(em.createQuery(any(CriteriaQuery.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of(10L));
         assertThat(new MyControl().findAll().getResultList()).isEqualTo(List.of(10L));
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "MagicNumber"})
+    void createQuery() {
+        var query = mock(TypedQuery.class);
+        when(em.createQuery(any(CriteriaQuery.class))).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(10));
+        when(query.getSingleResult()).thenReturn(1L);
+        var calls = new AtomicInteger();
+        BiConsumer<CriteriaQuery<?>, Root<Integer>> criteria = (cq, root) -> {
+            assertThat(cq).isNotNull();
+            assertThat(root).isNotNull();
+            calls.incrementAndGet();
+        };
+        assertThat(new MyControl().createQuery(criteria.andThen(criteria)).getResultList()).isEqualTo(List.of(10));
+        assertThat(calls).hasValue(2);
+        assertThat(new MyControl().getResultCount(criteria)).isEqualTo(1);
+        assertThat(calls).hasValue(3);
+        var criteriaQuery = CriteriaExtensions.createQuery(em.getCriteriaBuilder(), Integer.class, criteria);
+        assertThat(CriteriaExtensions.executeIn(criteriaQuery, em).getResultList()).isEqualTo(List.of(10));
+        assertThat(calls).hasValue(4);
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() ->
+                CriteriaExtensions.createQuery(em.getCriteriaBuilder(), Integer.class, null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().createQuery(null));
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().getResultCount(null));
     }
 
     @Test

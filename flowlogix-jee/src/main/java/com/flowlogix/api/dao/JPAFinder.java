@@ -103,6 +103,44 @@ public interface JPAFinder<TT> {
     long count(Consumer<CountQueryCriteria<TT>> countQueryCriteria);
 
     /**
+     * Creates a query that selects the entity, customized by the given function.
+     * <p>
+     * Short form of {@link CriteriaExtensions#createQuery(CriteriaBuilder, Class, BiConsumer)},
+     * which is the implementation of the API proposed for Jakarta Persistence, followed by
+     * {@link CriteriaExtensions#executeIn(CriteriaQuery, jakarta.persistence.EntityManager)},
+     * bound to the entity type and the entity manager of this finder.
+     * The function is called exactly once with a new {@link CriteriaQuery},
+     * whose only root and selection is the entity, and with that {@link Root}.
+     * <p>
+     * The same function can be passed to {@link #getResultCount(BiConsumer)} when declared as
+     * {@code BiConsumer<CriteriaQuery<?>, Root<TT>>}, and functions can be combined via
+     * {@link BiConsumer#andThen(BiConsumer)}
+     * <p>
+     * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoCreateQuery"}
+     *
+     * @param criteria customizes the query, i.e. adds restrictions and ordering
+     * @return query
+     */
+    default TypedQuery<TT> createQuery(BiConsumer<? super CriteriaQuery<TT>, ? super Root<TT>> criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return findAll(qc -> criteria.accept(qc.query(), qc.root()));
+    }
+
+    /**
+     * Counts the results of the query customized by the given function.
+     * <p>
+     * Stand-in for {@code TypedQuery.getResultCount()}, which is available starting with Jakarta Persistence 4.0
+     *
+     * @see #createQuery(BiConsumer)
+     * @param criteria customizes the query, i.e. adds restrictions
+     * @return row count
+     */
+    default long getResultCount(BiConsumer<? super CriteriaQuery<Long>, ? super Root<TT>> criteria) {
+        Objects.requireNonNull(criteria, "criteria");
+        return count(cqc -> criteria.accept(cqc.query(), cqc.root()));
+    }
+
+    /**
      * QueryCriteria record contains {@link CriteriaBuilder}, {@link Root} and {@link CriteriaQuery}.
      * @param <TT> Entity Type of Criteria
      * @param builder

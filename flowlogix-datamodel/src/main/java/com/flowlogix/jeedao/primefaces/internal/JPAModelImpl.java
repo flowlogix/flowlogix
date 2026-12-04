@@ -232,7 +232,9 @@ public class JPAModelImpl<TT> implements Serializable {
     public int count(Map<String, FilterMeta> filters) {
         return toIntExact(jpaFinder.get().count(cqc -> {
             var resolver = JoinResolver.of(cqc.root(), joinType);
-            filterEnhancement(filters, resolver, false, 0, null).accept(cqc);
+            // added to, and not replacing, any restrictions already present in the query
+            QueryEnhancement.<TT>filter((cb, root) ->
+                    getFilters(filters, cb, root, resolver, false, 0, null)).accept(cqc);
             if (resolver.isPluralJoin()) {
                 cqc.query().select(cqc.builder().countDistinct(cqc.root()));
             }
@@ -283,22 +285,14 @@ public class JPAModelImpl<TT> implements Serializable {
     private void addToCriteria(QueryCriteria<TT> qc, Map<String, FilterMeta> filters, Map<String, SortMeta> sortMeta,
                                boolean cursorSupported, int offset) {
         var resolver = JoinResolver.of(qc.root(), joinType);
-        filterEnhancement(filters, resolver, cursorSupported, offset, sortMeta).accept(qc);
+        // added to, and not replacing, any restrictions already present in the query
+        QueryEnhancement.<TT>filter((cb, root) ->
+                getFilters(filters, cb, root, resolver, cursorSupported, offset, sortMeta)).accept(qc);
         qc.query().orderBy(getSort(sortMeta, qc.builder(), qc.root(), resolver, cursorSupported));
         if (resolver.isPluralJoin()) {
             qc.query().distinct(true);
         }
         qc.root().alias(JPALazyDataModel.RESULT);
-    }
-
-    /**
-     * Filters are added to, and not replace, any restrictions already present in the query.
-     */
-    private QueryEnhancement<TT> filterEnhancement(Map<String, FilterMeta> filters, JoinResolver<TT> resolver,
-                                                   boolean cursorSupported, int offset,
-                                                   Map<String, SortMeta> sortMeta) {
-        return QueryEnhancement.filter((cb, root) ->
-                getFilters(filters, cb, root, resolver, cursorSupported, offset, sortMeta));
     }
 
     public Predicate getFilters(Map<String, FilterMeta> filters, CriteriaBuilder cb, Root<TT> root,

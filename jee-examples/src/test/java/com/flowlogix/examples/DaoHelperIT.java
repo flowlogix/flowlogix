@@ -40,6 +40,12 @@ class DaoHelperIT {
         assertThat(userDao.countAndPage("Cool Cousin", 0, 10)).isEqualTo(userDao.countAndList("Cool Cousin"));
         assertThat(userDao.countAndPage("Cool Cousin", 1, 10).list()).isEmpty();
         assertThat(userDao.findByName("Cool Cousin")).isEqualTo(userDao.countAndList("Cool Cousin").list());
+        var lovelyNearby = userDao.filteredCountAndList("Lovely%", 68502);
+        assertThat(lovelyNearby.count()).isEqualTo(2);
+        assertThat(lovelyNearby.list()).extracting("userId").containsExactlyInAnyOrder("jprimak", "anya");
+        assertThat(userDao.filteredCountAndList("Lovely%", 10012).count()).isZero();
+        assertThat(userDao.filteredList("Lovely%", 68502)).containsExactlyInAnyOrderElementsOf(lovelyNearby.list());
+        assertThat(userDao.filteredList("Lovely%", 10012)).isEmpty();
     }
 
     @Test

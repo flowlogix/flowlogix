@@ -19,6 +19,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.util.Objects;
 import java.util.function.BiConsumer;
@@ -30,6 +31,8 @@ import java.util.function.BiConsumer;
  * and {@link CriteriaQuery}, when used with {@link lombok.experimental.ExtensionMethod}
  * <p>
  * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoExecuteIn"}
+ * <p>
+ * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoRestrict"}
  *
  * @author lprimak
  */
@@ -69,5 +72,21 @@ public final class CriteriaExtensions {
      */
     public static <T> TypedQuery<T> executeIn(CriteriaQuery<T> query, EntityManager entityManager) {
         return entityManager.createQuery(query);
+    }
+
+    /**
+     * Adds a restriction to the query.
+     * <p>
+     * Unlike {@link CriteriaQuery#where(Predicate...)}, which replaces any existing restriction,
+     * the restriction is combined with the existing restrictions via {@code AND}.
+     *
+     * @param query criteria query
+     * @param restriction restriction to add
+     * @param <T> result type
+     * @return the modified query
+     */
+    public static <T> CriteriaQuery<T> restrict(CriteriaQuery<T> query, Predicate restriction) {
+        Predicate existing = query.getRestriction();
+        return existing == null ? query.where(restriction) : query.where(existing, restriction);
     }
 }

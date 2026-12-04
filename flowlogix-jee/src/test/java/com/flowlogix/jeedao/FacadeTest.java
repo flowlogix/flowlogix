@@ -15,6 +15,7 @@
  */
 package com.flowlogix.jeedao;
 
+import com.flowlogix.api.dao.CriteriaExtensions;
 import com.flowlogix.util.SerializeTester;
 import java.io.IOException;
 import java.io.Serializable;
@@ -101,6 +102,11 @@ class FacadeTest implements Serializable {
         assertThat(calls).hasValue(2);
         assertThat(new MyControl().getResultCount(criteria)).isEqualTo(1);
         assertThat(calls).hasValue(3);
+        var criteriaQuery = CriteriaExtensions.createQuery(em.getCriteriaBuilder(), Integer.class, criteria);
+        assertThat(CriteriaExtensions.executeIn(criteriaQuery, em).getResultList()).isEqualTo(List.of(10));
+        assertThat(calls).hasValue(4);
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() ->
+                CriteriaExtensions.createQuery(em.getCriteriaBuilder(), Integer.class, null));
         assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().createQuery(null));
         assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new MyControl().getResultCount(null));
     }

@@ -15,6 +15,7 @@
  */
 package com.flowlogix.demo.jeedao;
 
+import com.flowlogix.api.dao.CriteriaExtensions;
 import com.flowlogix.api.dao.JPANativeQuery;
 import com.flowlogix.api.dao.JPAFinder.QueryEnhancement;
 import com.flowlogix.demo.jeedao.entities.UserEntity;
@@ -24,6 +25,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
 import lombok.experimental.Delegate;
+import lombok.experimental.ExtensionMethod;
 import org.eclipse.persistence.annotations.BatchFetchType;
 import org.eclipse.persistence.config.QueryHints;
 import java.util.List;
@@ -33,6 +35,7 @@ import java.util.function.BiConsumer;
  * Demonstrates enhanced queries.
  */
 @Stateless
+@ExtensionMethod(CriteriaExtensions.class)
 public class UserDAO {
     @Inject
     @Delegate
@@ -89,6 +92,18 @@ public class UserDAO {
                         .getResultList());
     }
     // end::daoCreateQuery[] // @replace regex='.*\n' replacement=""
+    // @end
+
+    // @start region="daoExecuteIn"
+    // tag::daoExecuteIn[] // @replace regex='.*\n' replacement=""
+    public List<UserEntity> findByName(String userName) {
+        var em = jpaFinder.getEntityManager().get();
+        return em.getCriteriaBuilder().createQuery(UserEntity.class, (query, user) -> query
+                        .where(user.get(UserEntity_.fullName).equalTo(userName)))
+                .executeIn(em)
+                .getResultList();
+    }
+    // end::daoExecuteIn[] // @replace regex='.*\n' replacement=""
     // @end
 
     // @start region="nativeQuery"

@@ -103,8 +103,10 @@ public interface JPAFinder<TT> {
     /**
      * Creates a query that selects the entity, customized by the given function.
      * <p>
-     * Implementation of the API proposed for Jakarta Persistence,
-     * {@code EntityHandler.createQuery(Class, BiConsumer)}, bound to the entity type of this finder.
+     * Short form of {@link CriteriaExtensions#createQuery(CriteriaBuilder, Class, BiConsumer)},
+     * which is the implementation of the API proposed for Jakarta Persistence, followed by
+     * {@link CriteriaExtensions#executeIn(CriteriaQuery, jakarta.persistence.EntityManager)},
+     * bound to the entity type and the entity manager of this finder.
      * The function is called exactly once with a new {@link CriteriaQuery},
      * whose only root and selection is the entity, and with that {@link Root}.
      * <p>

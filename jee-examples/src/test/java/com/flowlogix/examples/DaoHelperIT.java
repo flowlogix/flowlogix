@@ -39,6 +39,7 @@ class DaoHelperIT {
         assertThat(userDao.countAndList("Cool Cousin")).isEqualTo(userDao.extractedCountAndList("Cool Cousin"));
         assertThat(userDao.countAndPage("Cool Cousin", 0, 10)).isEqualTo(userDao.countAndList("Cool Cousin"));
         assertThat(userDao.countAndPage("Cool Cousin", 1, 10).list()).isEmpty();
+        assertThat(userDao.findByName("Cool Cousin")).isEqualTo(userDao.countAndList("Cool Cousin").list());
     }
 
     @Test

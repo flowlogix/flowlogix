@@ -41,6 +41,8 @@ class DaoHelperIT {
         assertThat(lovelyNearby.count()).isEqualTo(2);
         assertThat(lovelyNearby.list()).extracting("userId").containsExactlyInAnyOrder("jprimak", "anya");
         assertThat(userDao.filteredCountAndList("Lovely%", 10012).count()).isZero();
+        assertThat(userDao.filteredList("Lovely%", 68502)).containsExactlyInAnyOrderElementsOf(lovelyNearby.list());
+        assertThat(userDao.filteredList("Lovely%", 10012)).isEmpty();
     }
 
     @Test

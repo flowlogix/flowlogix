@@ -173,11 +173,8 @@ public interface JPAFinder<TT> {
          */
         static <TT> QueryEnhancement<TT> filter(BiFunction<CriteriaBuilder, Root<TT>, Predicate> predicate) {
             Objects.requireNonNull(predicate, "predicate");
-            return (partial, query) -> {
-                Predicate existing = query.getRestriction();
-                Predicate added = predicate.apply(partial.builder(), partial.root());
-                query.where(existing == null ? added : partial.builder().and(existing, added));
-            };
+            return (partial, query) -> CriteriaExtensions.restrict(query,
+                    predicate.apply(partial.builder(), partial.root()));
         }
 
         /**

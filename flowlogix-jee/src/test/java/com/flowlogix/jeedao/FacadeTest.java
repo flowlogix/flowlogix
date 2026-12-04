@@ -15,6 +15,7 @@
  */
 package com.flowlogix.jeedao;
 
+import com.flowlogix.api.dao.CriteriaExtensions;
 import com.flowlogix.util.SerializeTester;
 import java.io.IOException;
 import java.io.Serializable;
@@ -95,8 +96,6 @@ class FacadeTest implements Serializable {
         CriteriaQuery<Integer> query = mock(CriteriaQuery.class);
         var first = mock(Predicate.class);
         var second = mock(Predicate.class);
-        var combined = mock(Predicate.class);
-        when(cb.and(first, second)).thenReturn(combined);
         var partial = new CriteriaBuilderAndRoot<>(cb, root);
 
         QueryEnhancement.<Integer>filter((builder, rt) -> first).accept(partial, query);
@@ -104,7 +103,10 @@ class FacadeTest implements Serializable {
 
         when(query.getRestriction()).thenReturn(first);
         QueryEnhancement.<Integer>filter((builder, rt) -> second).accept(partial, query);
-        verify(query).where(combined);
+        verify(query).where(first, second);
+
+        when(query.where(first, second)).thenReturn(query);
+        assertThat(CriteriaExtensions.restrict(query, second)).isSameAs(query);
 
         assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> QueryEnhancement.filter(null));
     }

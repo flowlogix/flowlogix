@@ -114,7 +114,8 @@ public interface JPAFinder<TT> {
      * <p>
      * The same function can be passed to {@link #getResultCount(BiConsumer)} when declared as
      * {@code BiConsumer<CriteriaQuery<?>, Root<TT>>}, and functions can be combined via
-     * {@link BiConsumer#andThen(BiConsumer)}
+     * {@link BiConsumer#andThen(BiConsumer)}. {@link QueryEnhancement} shares a function
+     * between find and count queries without the wildcard type.
      * <p>
      * {@snippet class = "com.flowlogix.demo.jeedao.UserDAO" region = "daoCreateQuery"}
      *

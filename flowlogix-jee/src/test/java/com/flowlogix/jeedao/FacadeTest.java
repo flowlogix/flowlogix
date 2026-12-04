@@ -15,6 +15,7 @@
  */
 package com.flowlogix.jeedao;
 
+import com.flowlogix.api.dao.CriteriaExtensions;
 import com.flowlogix.util.SerializeTester;
 import java.io.IOException;
 import java.io.Serializable;
@@ -27,7 +28,12 @@ import jakarta.inject.Qualifier;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
+import com.flowlogix.api.dao.JPAFinder.CriteriaBuilderAndRoot;
+import com.flowlogix.api.dao.JPAFinder.QueryEnhancement;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import lombok.experimental.Delegate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatExceptionOfType;
@@ -38,6 +44,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
@@ -79,6 +86,29 @@ class FacadeTest implements Serializable {
         when(em.createQuery(any(CriteriaQuery.class))).thenReturn(query);
         when(query.getResultList()).thenReturn(List.of(10L));
         assertThat(new MyControl().findAll().getResultList()).isEqualTo(List.of(10L));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void composableFilters() {
+        var cb = mock(CriteriaBuilder.class);
+        Root<Integer> root = mock(Root.class);
+        CriteriaQuery<Integer> query = mock(CriteriaQuery.class);
+        var first = mock(Predicate.class);
+        var second = mock(Predicate.class);
+        var partial = new CriteriaBuilderAndRoot<>(cb, root);
+
+        QueryEnhancement.<Integer>filter((builder, rt) -> first).accept(partial, query);
+        verify(query).where(first);
+
+        when(query.getRestriction()).thenReturn(first);
+        QueryEnhancement.<Integer>filter((builder, rt) -> second).accept(partial, query);
+        verify(query).where(first, second);
+
+        when(query.where(first, second)).thenReturn(query);
+        assertThat(CriteriaExtensions.restrict(query, second)).isSameAs(query);
+
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> QueryEnhancement.filter(null));
     }
 
     @Test

@@ -15,6 +15,7 @@
  */
 package com.flowlogix.demo.jeedao;
 
+import com.flowlogix.api.dao.CriteriaExtensions;
 import com.flowlogix.api.dao.JPANativeQuery;
 import com.flowlogix.api.dao.JPAFinder.QueryEnhancement;
 import com.flowlogix.demo.jeedao.entities.UserEntity;
@@ -22,6 +23,7 @@ import com.flowlogix.demo.jeedao.entities.UserEntity_;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import lombok.experimental.Delegate;
+import lombok.experimental.ExtensionMethod;
 import org.eclipse.persistence.annotations.BatchFetchType;
 import org.eclipse.persistence.config.QueryHints;
 import java.util.List;
@@ -30,6 +32,7 @@ import java.util.List;
  * Demonstrates enhanced queries.
  */
 @Stateless
+@ExtensionMethod(CriteriaExtensions.class)
 public class UserDAO {
     @Inject
     @Delegate
@@ -67,6 +70,35 @@ public class UserDAO {
                 .getResultList());
     }
     // end::daoExtractedParameters[] // @replace regex='.*\n' replacement=""
+    // @end
+
+    // @start region="daoComposableFilters"
+    // tag::daoComposableFilters[] // @replace regex='.*\n' replacement=""
+    public CountAndList filteredCountAndList(String fullNamePattern, int zipCode) {
+        // add "where fullName like 'fullNamePattern'" clause
+        QueryEnhancement<UserEntity> byName = QueryEnhancement.filter((cb, user) ->
+                cb.like(user.get(UserEntity_.fullName), fullNamePattern));
+        // add "and zipCode = 'zipCode'" clause, combined with any other filters
+        QueryEnhancement<UserEntity> byZipCode = QueryEnhancement.filter((cb, user) ->
+                cb.equal(user.get(UserEntity_.zipCode), zipCode));
+
+        var filters = byName.andThen(byZipCode);
+        return new CountAndList(jpaFinder.count(filters::accept),
+                jpaFinder.findAll(filters::accept).getResultList());
+    }
+    // end::daoComposableFilters[] // @replace regex='.*\n' replacement=""
+    // @end
+
+    // @start region="daoRestrict"
+    // tag::daoRestrict[] // @replace regex='.*\n' replacement=""
+    public List<UserEntity> filteredList(String fullNamePattern, int zipCode) {
+        return jpaFinder.findAll(qc -> qc.query()
+                        // "where fullName like 'fullNamePattern' and zipCode = 'zipCode'"
+                        .restrict(qc.builder().like(qc.root().get(UserEntity_.fullName), fullNamePattern))
+                        .restrict(qc.builder().equal(qc.root().get(UserEntity_.zipCode), zipCode)))
+                .getResultList();
+    }
+    // end::daoRestrict[] // @replace regex='.*\n' replacement=""
     // @end
 
     // @start region="nativeQuery"

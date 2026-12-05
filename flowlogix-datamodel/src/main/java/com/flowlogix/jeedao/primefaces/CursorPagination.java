@@ -20,9 +20,11 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.SingularAttribute;
 import lombok.Builder;
 import lombok.Generated;
 import lombok.NonNull;
+import lombok.Singular;
 import lombok.extern.slf4j.Slf4j;
 import org.omnifaces.util.FunctionalInterfaces.SerializableFunction;
 import org.omnifaces.util.Lazy;
@@ -118,6 +120,26 @@ public interface CursorPagination<TT> extends Serializable {
             Objects.requireNonNull(fieldName, "fieldName cannot be null");
             Objects.requireNonNull(fieldMethod, "fieldMethod cannot be null");
         }
+
+        /// Creates a field from a JPA static metamodel attribute and its getter.
+        /// The compiler verifies that the attribute belongs to the entity (or its superclass),
+        /// and that the getter returns the same type as the attribute.
+        /// {@snippet class = "com.flowlogix.demo.jeedao.primefaces.CursorDataModel" region = "cursor"}
+        ///
+        /// The attribute is supplied lazily, and is only resolved when the first query is executed,
+        /// because static metamodel fields are not populated until the persistence unit is initialized.
+        /// The supplier must not capture the attribute itself (i.e. always use `() -> Entity_.attribute`),
+        /// because metamodel attributes are not guaranteed to be serializable.
+        /// @param attribute supplies the static metamodel attribute, i.e. `() -> UserEntity_.id`
+        /// @param getter extracts the value of the attribute from the entity, i.e. `UserEntity::getId`
+        /// @param <TT> entity type
+        /// @param <VV> attribute type
+        /// @return field to be used for cursor pagination
+        public static <TT, VV extends Comparable<? super VV>> Field<TT> of(
+                @NonNull Lazy.SerializableSupplier<? extends SingularAttribute<? super TT, VV>> attribute,
+                @NonNull SerializableFunction<TT, VV> getter) {
+            return new Field<>(() -> attribute.get().getName(), getter::apply);
+        }
     }
 
     /// Returns a no-op implementation of CursorPagination that can be used when cursor pagination is not supported or desired.
@@ -131,7 +153,8 @@ public interface CursorPagination<TT> extends Serializable {
     /// with specified supported fields and options.
     /// The following are configuration fields:
     /// * `supportedFields`: a list of fields that are supported for cursor pagination,
-    /// each field consists of a name and a method to extract the comparable value from the entity
+    /// each field consists of a name and a method to extract the comparable value from the entity.
+    /// Fields can also be added one at a time via `supportedField`
     /// * `conditional`: a supplier that determines whether cursor pagination should be enabled based on dynamic conditions,
     /// default is always true
     /// * `defaultDescendingSort`: a flag to indicate if the default sort order for the first supported field
@@ -155,7 +178,8 @@ public interface CursorPagination<TT> extends Serializable {
          */
         public static class ConfigBuilder<TT> { }
 
-        private @NonNull List<Field<TT>> supportedFields;
+        @Singular
+        private List<Field<TT>> supportedFields;
         @NonNull @Builder.Default
         private Lazy.SerializableSupplier<Boolean> conditional = () -> true;
         private boolean defaultDescendingSort;
@@ -174,11 +198,25 @@ public interface CursorPagination<TT> extends Serializable {
     /// @return a Lazy containing a CursorPagination instance configured via provided {@link Config}
     static <TT> Lazy<CursorPagination<TT>> create(Function<Config.ConfigBuilder<TT>, Config<TT>> configConsumer) {
         var config = configConsumer.apply(new Config.ConfigBuilder<>());
+        if (config.supportedFields.isEmpty()) {
+            throw new IllegalArgumentException("Cursor Pagination requires at least one column");
+        }
         return new Lazy<>(() -> config.conditional.get()
                 ? new CursorData<>(config.supportedFields, config.defaultDescendingSort,
                 config.evictCursorCacheBehind, config.evictCursorCacheAhead,
                 config.behindCursorWindowSize, config.aheadCursorWindowSize)
                 : new NoopCursorData<>());
+    }
+
+    /// Creates a default implementation of cursor pagination with default configuration
+    /// {@snippet class = "com.flowlogix.demo.jeedao.primefaces.CursorDataModel" region = "cursor"}
+    /// @param first the first supported field, used as the default sort and as a tiebreaker,
+    /// so it must be stable and unique (e.g. id), see {@link Field}
+    /// @param more additional supported fields, if any
+    /// @return a Lazy containing a CursorPagination instance with default configuration
+    @SafeVarargs
+    static <TT> Lazy<CursorPagination<TT>> create(@NonNull Field<TT> first, Field<TT>... more) {
+        return create(config -> config.supportedField(first).supportedFields(List.of(more)).build());
     }
 
     /// Calculates the requested sort field from the sort metadata and supported columns,

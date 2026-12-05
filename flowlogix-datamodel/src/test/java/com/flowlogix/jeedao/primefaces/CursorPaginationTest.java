@@ -19,6 +19,7 @@ import com.flowlogix.jeedao.primefaces.CursorPagination.Field;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.SingularAttribute;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -30,6 +31,7 @@ import org.primefaces.model.SortOrder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import static com.flowlogix.util.SerializeTester.serializeAndDeserialize;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,9 +39,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CursorPaginationTest {
+    /// mimics a static metamodel attribute, which is null until the persistence unit is initialized
+    static SingularAttribute<Entity, String> idAttribute;
     static class Entity { }
     CursorPagination<Entity> cursor = CursorPagination.<Entity>create(builder ->
             builder.supportedFields(List.of(new Field<>(() -> "id", e -> "one")))
@@ -317,5 +322,47 @@ class CursorPaginationTest {
         // page 2 starts after the only matching row, so it must be empty
         var narrowedPage2 = narrowed.subList(Math.min(1 + cursorPagination.cursorOffset(1), narrowed.size()), narrowed.size());
         assertThat(narrowedPage2).isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void initializeMetamodel() {
+        idAttribute = mock(SingularAttribute.class);
+        when(idAttribute.getName()).thenReturn("id");
+    }
+
+    @Test
+    void metamodelFieldIsResolvedLazily() {
+        idAttribute = null;
+        // metamodel is not initialized yet, must not be touched during configuration
+        var lazyCursor = CursorPagination.create(Field.<Entity, String>of(() -> idAttribute, e -> "one"));
+        var created = lazyCursor.get();
+        initializeMetamodel();
+        assertThat(created.columns()).containsOnlyKeys("id");
+        assertThat(created.columns().get("id").apply(new Entity())).isEqualTo("one");
+    }
+
+    @Test
+    void metamodelFieldSerialization() throws Exception {
+        idAttribute = null;
+        var lazyCursor = CursorPagination.create(Field.<Entity, String>of(() -> idAttribute, e -> "one"));
+        // attribute mock is not serializable, proves that the attribute itself is never captured
+        initializeMetamodel();
+        assertThat(lazyCursor.get().columns()).containsOnlyKeys("id");
+        var deserialized = serializeAndDeserialize(lazyCursor);
+        assertThat(deserialized.get().columns()).containsOnlyKeys("id");
+        assertThat(deserialized.get().columns().get("id").apply(new Entity())).isEqualTo("one");
+    }
+
+    @Test
+    void createWithMultipleFields() {
+        var created = CursorPagination.<Entity>create(new Field<>(() -> "id", e -> "one"),
+                new Field<>(() -> "name", e -> "two")).get();
+        assertThat(created.columns().keySet()).containsExactly("id", "name");
+    }
+
+    @Test
+    void missingFieldsFailEagerly() {
+        assertThatThrownBy(() -> CursorPagination.<Entity>create(builder -> builder.build()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

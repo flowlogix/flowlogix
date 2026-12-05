@@ -88,7 +88,7 @@ public class UserViewer implements Serializable {
 
     private Lazy<CursorPagination<UserEntity>> cursorPagination() {
         return CursorPagination.create(builder -> builder
-                .supportedFields(List.of(new Field<>(() -> UserEntity_.id.getName(), UserEntity::getId)))
+                .supportedField(Field.of(() -> UserEntity_.id, UserEntity::getId))
                 .conditional(() -> lazyModelParameters.isDefaultCursorPagination()).build());
     }
 

@@ -7,7 +7,7 @@
     <packaging>jar</packaging>
 
     <name>Flow Logix PrimeFaces Data Model</name>
-    <description>Flow Logix PrimeFaces Lazy Data Model</description>
+    <description>No-boilerplate CRUD: injectable PrimeFaces lazy data model for JPA</description>
 
     <parent>
         <groupId>com.flowlogix</groupId>

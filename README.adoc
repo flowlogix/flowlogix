@@ -1,8 +1,10 @@
-= Welcome to Flow Logix Project Home Page
+= Flow Logix: No-Boilerplate Java and Jakarta EE
 :linkattrs:
 
-Jakarta EE components, with PrimeFaces and OmniFaces integration.
-Official documentation: link:https://docs.flowlogix.com[docs.flowlogix.com^]
+Flow Logix takes the build, test, data access and CRUD plumbing out of your code,
+with PrimeFaces and OmniFaces integration.
+Less code means less to maintain, less to secure and fewer AI tokens to pay for. +
+Part of Flow Logix: No-Boilerplate Java. Documentation: link:https://docs.flowlogix.com[docs.flowlogix.com^]
 
 image:https://img.shields.io/maven-central/v/com.flowlogix/flowlogix?style=plastic&label=maven-central%20%5Bcomponents%5D[link="https://central.sonatype.com/artifact/com.flowlogix/flowlogix-jee"]
 image:https://img.shields.io/maven-central/v/com.flowlogix/flowlogix?style=plastic&label=maven-central%20%5Bdatamodel%5D[link="https://central.sonatype.com/artifact/com.flowlogix/flowlogix-datamodel"]

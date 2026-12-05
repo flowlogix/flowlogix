@@ -1,6 +1,9 @@
 = Welcome to Flow Logix Project Home Page
 :linkattrs:
 
+Jakarta EE components, with PrimeFaces and OmniFaces integration.
+Official documentation: link:https://docs.flowlogix.com[docs.flowlogix.com^]
+
 image:https://img.shields.io/maven-central/v/com.flowlogix/flowlogix?style=plastic&label=maven-central%20%5Bcomponents%5D[link="https://central.sonatype.com/artifact/com.flowlogix/flowlogix-jee"]
 image:https://img.shields.io/maven-central/v/com.flowlogix/flowlogix?style=plastic&label=maven-central%20%5Bdatamodel%5D[link="https://central.sonatype.com/artifact/com.flowlogix/flowlogix-datamodel"]
 image:https://img.shields.io/jenkins/build?jobUrl=https%3A%2F%2Fjenkins.flowlogix.com%2Fjob%2Fflowlogix-ee-integration%2Fjob%2Fmain&style=plastic[link="https://jenkins.flowlogix.com/job/flowlogix-ee-integration/job/main/"]

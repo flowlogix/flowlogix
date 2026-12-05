@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 title: "Flow Logix Jakarta EE Components"
+abstract: "No-Boilerplate Jakarta EE: data access with JPA, PrimeFaces lazy data model, Faces configuration and integration testing."
 type: software
 authors:
   - family-names: Primak

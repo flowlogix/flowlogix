@@ -56,6 +56,7 @@ link:https://www.credly.com/badges/56f64713-d104-4720-8afe-b7b5d083f47b[Security
 
 === News
 
+- 12/4/2026: Version 11.8 was released with simplified, type-safe Cursor Pagination configuration, composable JPA filters and `CriteriaExtensions.createQuery()`
 - 4/24/2026: Version 11.4 was released, removing serialization requirements for Entity / Data objects in JPALazyDataModel, even with distributed sessions
 - 3/28/2026: Version 11.2 was released with Cursor Pagination for JPALazyDataModel
 - 11/18/2025: Version 11 has been released (Java 17-25+, Jakarta EE 11)

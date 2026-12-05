@@ -302,10 +302,9 @@ class DataModelBackendIT {
         var model = JPALazyDataModel.<LastNameEntity>create(builder -> builder
                 .entityManager(() -> injectedModel.getInjectedModel().getEntityManager().get())
                 .entityClass(LastNameEntity.class)
-                .cursor(CursorPagination.create(config -> config.supportedFields(
-                        List.of(new Field<>(() -> LastNameEntity_.id.getName(), LastNameEntity::getId),
-                                new Field<>(() -> LastNameEntity_.fullName.getName(), LastNameEntity::getFullName)))
-                        .build()))
+                .cursor(CursorPagination.create(
+                        Field.of(() -> LastNameEntity_.id, LastNameEntity::getId),
+                        Field.of(() -> LastNameEntity_.fullName, LastNameEntity::getFullName)))
                 .build());
         @SuppressWarnings("checkstyle:MagicNumber")
         var filter = Map.of(UserEntity_.zipCode.getName(), FilterMeta.builder()

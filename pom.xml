@@ -36,7 +36,7 @@
 
     <scm>
         <url>https://github.com/flowlogix/flowlogix</url>
-        <connection>scm:git:git://github.com:flowlogix/flowlogix.git</connection>
+        <connection>scm:git:git://github.com/flowlogix/flowlogix.git</connection>
         <developerConnection>scm:git:git@github.com:flowlogix/flowlogix.git</developerConnection>
     </scm>
 

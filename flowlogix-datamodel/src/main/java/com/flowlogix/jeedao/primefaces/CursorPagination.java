@@ -189,8 +189,8 @@ public interface CursorPagination<TT> extends Serializable {
     /// Fields can also be added one at a time via `supportedField`
     /// * `conditional`: a supplier that determines whether cursor pagination should be enabled based on dynamic conditions,
     /// default is always true
-    /// * `defaultDescendingSort`: a flag to indicate if the default sort order for the first supported field
-    /// should be descending, default is false (ascending)
+    /// * `defaultDescendingSort`: sort by the first supported field in descending order when the table isn't sorted,
+    /// default is false (ascending). A sort from PrimeFaces always takes priority
     /// * `evictCursorCacheBehind`: a flag to indicate whether to evict the cursor cache behind the current offset,
     /// defined by a window
     /// * `evictCursorCacheAhead`: a flag to indicate whether to evict the cursor cache ahead the current offset,

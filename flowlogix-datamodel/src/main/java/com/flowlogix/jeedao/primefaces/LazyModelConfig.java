@@ -83,7 +83,8 @@ public @interface LazyModelConfig {
     String[] cursorFields() default { };
 
     /**
-     * Sort the first cursor field descending by default.
+     * Sort by the first cursor field in descending order when the table isn't sorted.
+     * A sort from PrimeFaces, such as clicking a column or the table's {@code sortBy}, always takes priority.
      */
     @Nonbinding
     boolean cursorDescending() default false;

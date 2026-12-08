@@ -22,8 +22,10 @@ import com.flowlogix.demo.jeedao.entities.UserEntity;
 import com.flowlogix.demo.jeedao.entities.UserEntity_;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import com.flowlogix.demo.jeedao.primefaces.AnnotatedCursorDataModel;
 import com.flowlogix.demo.jeedao.primefaces.DataModelWrapper;
 import com.flowlogix.demo.jeedao.primefaces.InjectedDataModel;
 import com.flowlogix.jeedao.primefaces.CursorPagination;
@@ -50,6 +52,8 @@ class DataModelBackendIT {
     DataModelWrapper models;
     @Inject
     InjectedDataModel injectedModel;
+    @Inject
+    AnnotatedCursorDataModel cursorModels;
 
     @Test
     @OperateOnDeployment(DEPLOYMENT_DEV_MODE)
@@ -313,6 +317,24 @@ class DataModelBackendIT {
         assertThat(model.count(filter)).isEqualTo(LAST_NAMES.size());
         pageForwardAndVerifyEveryRowOnce(model, filter, SortOrder.ASCENDING);
         pageForwardAndVerifyEveryRowOnce(model, filter, SortOrder.DESCENDING);
+    }
+
+    @Test
+    @OperateOnDeployment(DEPLOYMENT_DEV_MODE)
+    void annotationConfiguredCursorPagination() {
+        var idModel = cursorModels.getIdCursorModel();
+        // @Id resolves on the first query
+        assertThat(idModel.findRows(0, 2, Map.of(), Map.of())).hasSize(2);
+        assertThat(idModel.getCursor().get().columns()).containsOnlyKeys(UserEntity_.ID);
+        var model = cursorModels.getFieldsCursorModel();
+        assertThat(model.getCursor().get().columns().keySet()).containsExactly(UserEntity_.ID, UserEntity_.ZIP_CODE);
+        // cursorDescending: unsorted pages are in descending id order
+        List<Long> seenIds = new ArrayList<>();
+        for (int offset = 0; offset <= model.count(Map.of()); offset += 2) {
+            model.findRows(offset, 2, Map.of(), Map.of()).forEach(row -> seenIds.add(row.getId()));
+        }
+        assertThat(seenIds).doesNotHaveDuplicates().isSortedAccordingTo(Comparator.reverseOrder())
+                .hasSize(injectedModel.getInjectedModel().count(Map.of()));
     }
 
     @SuppressWarnings("checkstyle:MagicNumber")

@@ -59,9 +59,27 @@ class DataModelProducer {
                         : Stream.concat(Stream.of(config.entityManagerSelector()), Stream.of(selector.value())).toList());
                 builder.wildcardSupport(config.wildcardSupport());
                 builder.joinType(config.innerJoins() ? JoinType.INNER : JoinType.LEFT);
+                List<CursorPagination.Field<TT>> cursorFields = cursorFields(config);
+                if (!cursorFields.isEmpty()) {
+                    builder.cursor(CursorPagination.create(cursor -> cursor.supportedFields(cursorFields)
+                            .defaultDescendingSort(config.cursorDescending()).build()));
+                }
             } else {
                 builder.entityManagerQualifiers(selector == null ? List.of() : List.of(selector.value()));
             }
         });
+    }
+
+    private static <TT> List<CursorPagination.Field<TT>> cursorFields(LazyModelConfig config) {
+        if (config.cursorFields().length > 0) {
+            return Stream.of(config.cursorFields()).map(CursorPagination.Field::<TT>named).toList();
+        }
+        if (config.cursorPagination()) {
+            return List.of(CursorPagination.Field.id());
+        }
+        if (config.cursorDescending()) {
+            throw new IllegalArgumentException("@LazyModelConfig(cursorDescending) requires cursorPagination or cursorFields");
+        }
+        return List.of();
     }
 }

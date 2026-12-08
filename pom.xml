@@ -185,6 +185,9 @@
                         <oldVersionPattern>${japicmp.old.version.pattern}</oldVersionPattern>
                         <excludes>
                             <exclude>com.flowlogix.jeedao.primefaces.LazyModelConfig#innerJoins()</exclude>
+                            <exclude>com.flowlogix.jeedao.primefaces.LazyModelConfig#cursorPagination()</exclude>
+                            <exclude>com.flowlogix.jeedao.primefaces.LazyModelConfig#cursorFields()</exclude>
+                            <exclude>com.flowlogix.jeedao.primefaces.LazyModelConfig#cursorDescending()</exclude>
                             <exclude>com.flowlogix.ui.livereload.AutoReloadPhaseListener</exclude>
                         </excludes>
                     </parameter>

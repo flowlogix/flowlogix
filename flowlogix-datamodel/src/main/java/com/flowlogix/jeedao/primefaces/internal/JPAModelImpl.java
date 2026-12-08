@@ -243,6 +243,8 @@ public class JPAModelImpl<TT> implements Serializable {
 
     public List<TT> findRows(int first, int pageSize, Map<String, FilterMeta> filters, Map<String, SortMeta> sortMeta) {
         int sanitizedFirst = Integer.max(first, 0);
+        cursor.get().resolveNamedFields(() -> getEntityManager().get().getMetamodel().entity(entityClass),
+                () -> getEntityManager().get().getEntityManagerFactory().getPersistenceUnitUtil());
         boolean cursorSupported = cursor.get().isSupported(filters, sortMeta);
         int cursorFirst = cursorSupported ? cursor.get().cursorOffset(sanitizedFirst) : sanitizedFirst;
         List<TT> result = resultEnricher.apply(optimizer.apply(

@@ -15,11 +15,13 @@
  */
 package com.flowlogix.jeedao.primefaces;
 
+import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
 import lombok.Builder;
 import lombok.Generated;
@@ -103,6 +105,13 @@ public interface CursorPagination<TT> extends Serializable {
     /// @return the JPA {@link Order} to append as a unique tiebreaker after the client-requested sort
     Order tiebreakerSort(CriteriaBuilder cb, Root<TT> root);
 
+    /// Resolves {@link Field#named(String)} and {@link Field#id()} fields via the JPA metamodel.
+    /// @hidden
+    /// @param entityType supplies the JPA metamodel of the entity
+    /// @param persistenceUnitUtil supplies the persistence unit utility, to check if attributes are loaded
+    default void resolveNamedFields(Supplier<EntityType<TT>> entityType,
+                                    Supplier<PersistenceUnitUtil> persistenceUnitUtil) { }
+
     /// Used to configure columns for cursor pagination.
     /// First column is always used by default if no sort order is specified by the client,
     /// and is always appended as a tiebreaker to every cursor query's ordering,
@@ -140,6 +149,29 @@ public interface CursorPagination<TT> extends Serializable {
                 @NonNull SerializableFunction<TT, VV> getter) {
             return new Field<>(() -> attribute.get().getName(), getter::apply);
         }
+
+        /// Creates a field by attribute name, resolved via the JPA metamodel on the first query.
+        /// Dotted names (`address.city`) traverse embeddables and to-one associations.
+        /// Values are read the way the persistence provider reads them (field or property access).
+        /// The attribute must be single-valued, {@link Comparable} and loaded (not lazy).
+        /// {@snippet class = "com.flowlogix.demo.jeedao.primefaces.AnnotatedCursorDataModel" region = "named"}
+        /// @param name attribute name, preferably a static metamodel constant, i.e. `UserEntity_.ID`
+        /// @param <TT> entity type
+        /// @return field to be used for cursor pagination
+        public static <TT> Field<TT> named(@NonNull String name) {
+            if (name.isBlank()) {
+                throw new IllegalArgumentException("Cursor field name cannot be blank");
+            }
+            return new Field<>(() -> name, new NamedFieldAccessor<>(entityType -> name));
+        }
+
+        /// Creates a field for the entity's `@Id`, see {@link #named(String)}. Composite keys are not supported.
+        /// @param <TT> entity type
+        /// @return field to be used for cursor pagination
+        public static <TT> Field<TT> id() {
+            var accessor = new NamedFieldAccessor<TT>(NamedFieldAccessor::idAttributeName);
+            return new Field<>(accessor::getAttributeName, accessor);
+        }
     }
 
     /// Returns a no-op implementation of CursorPagination that can be used when cursor pagination is not supported or desired.
@@ -172,7 +204,7 @@ public interface CursorPagination<TT> extends Serializable {
         @Serial
         private static final long serialVersionUID = 1L;
         /**
-         * config builder, just for javadoc.
+         * config builder, just for Javadoc.
          * @hidden
          * @param <TT>
          */
@@ -241,9 +273,10 @@ public interface CursorPagination<TT> extends Serializable {
 @Slf4j
 class CursorData<TT> implements CursorPagination<TT> {
     @Serial
-    private static final long serialVersionUID = 2L;
+    private static final long serialVersionUID = 3L;
 
     final NavigableMap<Integer, CursorValue> cursorCache = new TreeMap<>();
+    private final List<NamedFieldAccessor<TT>> namedFields;
     private final Lazy<Map<String, SerializableFunction<TT, Comparable<?>>>> columns;
     private final boolean isDescendingDefault;
     private final boolean evictCursorCacheBehind;
@@ -261,6 +294,8 @@ class CursorData<TT> implements CursorPagination<TT> {
             throw new IllegalArgumentException("Cursor Pagination requires at least one column");
         }
         this.columns = new Lazy<>(() -> createColumns(List.copyOf(columns)));
+        this.namedFields = columns.stream().map(Field::fieldMethod).filter(NamedFieldAccessor.class::isInstance)
+                .map(method -> (NamedFieldAccessor<TT>) method).toList();
         this.isDescendingDefault = isDescendingDefault;
         this.evictCursorCacheBehind = evictCursorCacheBehind;
         this.evictCursorCacheAhead = evictCursorCacheAhead;
@@ -271,6 +306,14 @@ class CursorData<TT> implements CursorPagination<TT> {
     @Override
     public Map<String, SerializableFunction<TT, Comparable<?>>> columns() {
         return columns.get();
+    }
+
+    @Override
+    public void resolveNamedFields(Supplier<EntityType<TT>> entityType,
+                                   Supplier<PersistenceUnitUtil> persistenceUnitUtil) {
+        if (!namedFields.stream().allMatch(NamedFieldAccessor::isResolved)) {
+            namedFields.forEach(field -> field.resolve(entityType.get(), persistenceUnitUtil.get()));
+        }
     }
 
     public void save(int offset, TT entity, Map<String, SortMeta> sortMeta) {

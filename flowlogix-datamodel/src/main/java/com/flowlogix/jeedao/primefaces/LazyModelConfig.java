@@ -62,6 +62,33 @@ public @interface LazyModelConfig {
     boolean innerJoins() default false;
 
     /**
+     * Enable cursor pagination by {@code @Id}, see {@link CursorPagination.Field#id()}.
+     * Implied by {@link #cursorFields()}, which composite keys require.
+     * <p>
+     * {@snippet class = "com.flowlogix.demo.jeedao.primefaces.AnnotatedCursorDataModel" region = "annotation"}
+     *
+     * @see CursorPagination
+     */
+    @Nonbinding
+    boolean cursorPagination() default false;
+
+    /**
+     * Enable cursor pagination by attribute names, i.e. {@code {UserEntity_.ID, UserEntity_.ZIP_CODE}},
+     * see {@link CursorPagination.Field#named(String)}.
+     * The first must be unique, as it is the default sort and tiebreaker.
+     *
+     * @see CursorPagination
+     */
+    @Nonbinding
+    String[] cursorFields() default { };
+
+    /**
+     * Sort the first cursor field descending by default.
+     */
+    @Nonbinding
+    boolean cursorDescending() default false;
+
+    /**
      * Override entity manager for the data model.
      */
     @Nonbinding

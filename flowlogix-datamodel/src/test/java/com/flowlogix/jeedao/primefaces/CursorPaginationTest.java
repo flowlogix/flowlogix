@@ -16,25 +16,39 @@
 package com.flowlogix.jeedao.primefaces;
 
 import com.flowlogix.jeedao.primefaces.CursorPagination.Field;
+import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
+import jakarta.persistence.metamodel.Type;
+import jakarta.persistence.metamodel.Type.PersistenceType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.primefaces.model.FilterMeta;
 import org.primefaces.model.MatchMode;
 import org.primefaces.model.SortMeta;
 import org.primefaces.model.SortOrder;
+import java.lang.reflect.Member;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import static com.flowlogix.util.SerializeTester.serializeAndDeserialize;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -334,7 +348,7 @@ class CursorPaginationTest {
     void metamodelFieldIsResolvedLazily() {
         idAttribute = null;
         // metamodel is not initialized yet, must not be touched during configuration
-        var lazyCursor = CursorPagination.create(Field.<Entity, String>of(() -> idAttribute, e -> "one"));
+        var lazyCursor = CursorPagination.create(Field.of(() -> idAttribute, e -> "one"));
         var created = lazyCursor.get();
         initializeMetamodel();
         assertThat(created.columns()).containsOnlyKeys("id");
@@ -344,7 +358,7 @@ class CursorPaginationTest {
     @Test
     void metamodelFieldSerialization() throws Exception {
         idAttribute = null;
-        var lazyCursor = CursorPagination.create(Field.<Entity, String>of(() -> idAttribute, e -> "one"));
+        var lazyCursor = CursorPagination.create(Field.of(() -> idAttribute, e -> "one"));
         // attribute mock is not serializable, proves that the attribute itself is never captured
         initializeMetamodel();
         assertThat(lazyCursor.get().columns()).containsOnlyKeys("id");
@@ -362,7 +376,130 @@ class CursorPaginationTest {
 
     @Test
     void missingFieldsFailEagerly() {
-        assertThatThrownBy(() -> CursorPagination.<Entity>create(builder -> builder.build()))
+        assertThatThrownBy(() -> CursorPagination.<Entity>create(CursorPagination.Config.ConfigBuilder::build))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Nested
+    @MockitoSettings(strictness = Strictness.LENIENT)
+    class NamedFieldTest {
+        static class Child {
+            Integer code = 2;
+        }
+
+        static class Parent {
+            Long id = 1L;
+            String name = "mapped";
+            Child child = new Child();
+            Object blob;
+
+            /// not the mapped value, ignored with field access
+            public String getName() {
+                return "transformed";
+            }
+        }
+
+        @Mock
+        PersistenceUnitUtil persistenceUnitUtil;
+        @Mock
+        EntityType<Parent> parentType;
+        @Mock
+        EntityType<Child> childType;
+
+        @BeforeEach
+        void metamodel() throws NoSuchFieldException {
+            when(persistenceUnitUtil.isLoaded(any(), anyString())).thenReturn(true);
+            managedType(parentType, Parent.class,
+                    attribute("id", Parent.class.getDeclaredField("id"), Long.class, basic(), true),
+                    attribute("name", Parent.class.getDeclaredField("name"), String.class, basic(), false),
+                    attribute("child", Parent.class.getDeclaredField("child"), Child.class, childType, false),
+                    attribute("blob", Parent.class.getDeclaredField("blob"), Object.class, basic(), false));
+            managedType(childType, Child.class,
+                    attribute("code", Child.class.getDeclaredField("code"), Integer.class, basic(), false));
+        }
+
+        @Test
+        void readsMappedFieldNotGetter() {
+            assertThat(resolved(Field.<Parent>named("name")).fieldMethod().apply(new Parent())).isEqualTo("mapped");
+        }
+
+        @Test
+        void readsPropertyGetter() throws NoSuchMethodException {
+            managedType(parentType, Parent.class,
+                    attribute("name", Parent.class.getMethod("getName"), String.class, basic(), false));
+            assertThat(resolved(Field.<Parent>named("name")).fieldMethod().apply(new Parent())).isEqualTo("transformed");
+        }
+
+        @Test
+        void nestedToOne() {
+            var field = resolved(Field.<Parent>named("child.code"));
+            var parent = new Parent();
+            assertThat(field.fieldMethod().apply(parent)).isEqualTo(2);
+            parent.child = null;
+            assertThat(field.fieldMethod().apply(parent)).isNull();
+        }
+
+        @Test
+        void id() {
+            var field = Field.<Parent>id();
+            assertThat(field.fieldName().get()).isNull();
+            resolved(field);
+            assertThat(field.fieldName().get()).isEqualTo("id");
+            assertThat(field.fieldMethod().apply(new Parent())).isEqualTo(1L);
+        }
+
+        @Test
+        void compositeIdNotSupported() {
+            when(parentType.hasSingleIdAttribute()).thenReturn(false);
+            assertThatThrownBy(() -> resolved(Field.id())).isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("composite");
+        }
+
+        @Test
+        void invalidAttributesFailWhenResolved() {
+            assertThatThrownBy(() -> resolved(Field.named("missing"))).isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("single-valued");
+            assertThatThrownBy(() -> resolved(Field.named("blob"))).isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Comparable");
+        }
+
+        @Test
+        void unloadedAttributeFails() {
+            var field = resolved(Field.<Parent>named("child.code"));
+            when(persistenceUnitUtil.isLoaded(any(Parent.class), eq("child"))).thenReturn(false);
+            assertThatThrownBy(() -> field.fieldMethod().apply(new Parent()))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("not loaded");
+        }
+
+        private Field<Parent> resolved(Field<Parent> field) {
+            CursorPagination.create(field).get().resolveNamedFields(() -> parentType, () -> persistenceUnitUtil);
+            return field;
+        }
+
+        private static void managedType(EntityType<?> type, Class<?> javaType,
+                                        SingularAttribute<?, ?>... attributes) {
+            doReturn(javaType).when(type).getJavaType();
+            when(type.getPersistenceType()).thenReturn(PersistenceType.ENTITY);
+            when(type.hasSingleIdAttribute()).thenReturn(true);
+            doReturn(Set.of(attributes)).when(type).getSingularAttributes();
+            Stream.of(attributes).forEach(attribute -> doReturn(type).when(attribute).getDeclaringType());
+        }
+
+        private static SingularAttribute<?, ?> attribute(String name, Member member, Class<?> javaType,
+                                                         Type<?> type, boolean id) {
+            SingularAttribute<?, ?> attribute = mock(SingularAttribute.class);
+            when(attribute.getName()).thenReturn(name);
+            when(attribute.getJavaMember()).thenReturn(member);
+            doReturn(javaType).when(attribute).getJavaType();
+            doReturn(type).when(attribute).getType();
+            when(attribute.isId()).thenReturn(id);
+            return attribute;
+        }
+
+        private static Type<?> basic() {
+            Type<?> type = mock(Type.class);
+            when(type.getPersistenceType()).thenReturn(PersistenceType.BASIC);
+            return type;
+        }
     }
 }

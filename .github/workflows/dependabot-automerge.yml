@@ -9,7 +9,7 @@ on:
 
 jobs:
   call-automerge:
-    uses: flowlogix/base-pom/.github/workflows/dependabot-automerge.yml@840b85595fb34f3f6aee1c15d0a7661db08f831f # v155
+    uses: flowlogix/base-pom/.github/workflows/dependabot-automerge.yml@cd51db8bb8b0105a733dec5cb36ea655d72fa534 # v156
     with:
       branches: 'main,5.x'
     permissions:

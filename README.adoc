@@ -61,16 +61,25 @@ link:https://www.credly.com/badges/56f64713-d104-4720-8afe-b7b5d083f47b[Security
 
 === News
 
+- 12/10/2026: link:https://www.herodevs.com/[HeroDevs^] joins Flow Logix as a sponsor and Early Remediation Provider
+- 12/7/2026: Version 11.9 was released with annotation-based configuration for Cursor Pagination
 - 12/4/2026: Version 11.8 was released with simplified, type-safe Cursor Pagination configuration, composable JPA filters and `CriteriaExtensions.createQuery()`
 - 4/24/2026: Version 11.4 was released, removing serialization requirements for Entity / Data objects in JPALazyDataModel, even with distributed sessions
 - 3/28/2026: Version 11.2 was released with Cursor Pagination for JPALazyDataModel
 - 11/18/2025: Version 11 has been released (Java 17-25+, Jakarta EE 11)
-- 9/18/2024: Version 10 has been released (Java 17+, Jakarta EE 10)
-- 3/3/2023: Documentation is here!
 - 2/1/2023: Version 5.x is moved to maintenance mode
 - 12/08/2020: Version 4.0 of flowlogix-jee and flowlogix-datamodel Major
 refactor and contributed many EE and JSF modules to
 https://omnifaces.org[OmniFaces^]
+
+=== Sponsors and Partners
+
+image:https://docs.flowlogix.com/images/herodevs-logo-light.png[HeroDevs,240,link=https://www.herodevs.com/,window=_blank]
+
+link:https://www.herodevs.com/[HeroDevs^] sponsors Flow Logix and is an Early Remediation Provider.
+HeroDevs receives details of reported vulnerabilities under embargo, as described in our
+link:SECURITY.adoc[security policy], and helps fix them before public disclosure.
+All fixes ship in the public release.
 
 [[deprecated-projects-up-to-4x-only]]
 === Deprecated Projects (up to 4.x only)

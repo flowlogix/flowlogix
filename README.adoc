@@ -74,7 +74,7 @@ https://omnifaces.org[OmniFaces^]
 
 === Sponsors and Partners
 
-image:https://docs.flowlogix.com/images/herodevs-logo-light.png[HeroDevs,240,link=https://www.herodevs.com/,window=_blank]
+image:https://docs.flowlogix.com/img/herodevs-logo-light.png[HeroDevs,240,link=https://www.herodevs.com/,window=_blank]
 
 link:https://www.herodevs.com/[HeroDevs^] sponsors Flow Logix and is an Early Remediation Provider.
 HeroDevs receives details of reported vulnerabilities under embargo, as described in our

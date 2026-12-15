@@ -15,7 +15,7 @@
     <parent>
         <groupId>com.flowlogix</groupId>
         <artifactId>payara-pom</artifactId>
-        <version>156</version>
+        <version>157</version>
     </parent>
 
     <properties>
@@ -30,8 +30,8 @@
         <!-- major version is "10" so have to supply it as such here -->
         <japicmp.old.version.pattern>\d+</japicmp.old.version.pattern>
 
-        <flowlogix.bom.version>155</flowlogix.bom.version>
-        <depchain.version>135</depchain.version>
+        <flowlogix.bom.version>156</flowlogix.bom.version>
+        <depchain.version>136</depchain.version>
     </properties>
 
     <scm>
@@ -237,7 +237,7 @@
                 <plugin>
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
-                    <version>10.0.2</version>
+                    <version>10.1.0</version>
                     <configuration>
                         <useNativeGit>false</useNativeGit>
                         <dotGitDirectory>${maven.multiModuleProjectDirectory}/.git</dotGitDirectory>

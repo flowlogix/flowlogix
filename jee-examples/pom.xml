@@ -17,11 +17,9 @@
     <properties>
         <server.start.disable>${skipITs}</server.start.disable>
         <arquillian.graphene.version>3.0.1.Final</arquillian.graphene.version>
-        <it.test.parallel>classes</it.test.parallel>
         <!-- con't copy test dependencies for skinny WARs -->
         <excludeClassifiers>tests</excludeClassifiers>
         <maven.deploy.skip>true</maven.deploy.skip>
-        <testcontainers.skip>true</testcontainers.skip>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <japicmp.skip>true</japicmp.skip>
     </properties>
@@ -139,13 +137,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>server-docker</id>
-            <properties>
-                <testcontainers.skip>false</testcontainers.skip>
-            </properties>
-        </profile>
-    </profiles>
 </project>

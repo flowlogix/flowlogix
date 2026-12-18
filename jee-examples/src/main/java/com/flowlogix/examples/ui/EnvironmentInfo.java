@@ -15,39 +15,36 @@
  */
 package com.flowlogix.examples.ui;
 
-import java.io.BufferedInputStream;
+import static java.util.Objects.requireNonNullElseGet;
+import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.joining;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+import java.util.stream.Stream;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
-import org.apache.commons.lang3.exception.ExceptionUtils;
+import lombok.Cleanup;
+import lombok.Getter;
+import lombok.SneakyThrows;
 
 @Named
+@Getter
 @ApplicationScoped
 public class EnvironmentInfo {
+    /// Project version without `-SNAPSHOT`, and commit, such as `11.x-58e70e2`.
+    /// Blank when built outside of git.
     private final String version;
-    private final String gitId;
-    private final String buildTime;
 
+    @SneakyThrows(IOException.class)
     public EnvironmentInfo() {
+        @Cleanup InputStream is = requireNonNullElseGet(
+                getClass().getClassLoader().getResourceAsStream("git.properties"),
+                InputStream::nullInputStream);
         Properties props = new Properties();
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream("git.properties")) {
-            props.load(new BufferedInputStream(is));
-        } catch (IOException ex) {
-            ExceptionUtils.asRuntimeException(ex);
-        }
+        props.load(is);
 
-        version = props.getProperty("git.build.version");
-        gitId = props.getProperty("git.commit.id.abbrev");
-        buildTime = props.getProperty("git.build.time");
-    }
-
-    public String getVersion() {
-        return String.join("-", version, gitId);
-    }
-
-    public String getBuildTime() {
-        return buildTime;
+        version = Stream.of(props.getProperty("git.build.version", "").replace("-SNAPSHOT", ""),
+                props.getProperty("git.commit.id.abbrev", "")).filter(not(String::isEmpty)).collect(joining("-"));
     }
 }

@@ -32,7 +32,7 @@ public class FacesBufferSizeInitializer implements ServletContainerInitializer {
      * This is needed to error page is rendered when the page is too large for the default buffer of 1k.
      */
     static final String COM_FLOWLOGIX_SET_FACELET_BUFFER_SIZE = "com.flowlogix.set-facelet-buffer-size";
-    private static final JNDIObjectLocator LOCATOR = JNDIObjectLocator.builder().build();
+    private final JNDIObjectLocator locator = JNDIObjectLocator.builder().build();
 
     @Override
     public void onStartup(Set<Class<?>> c, ServletContext ctx) {
@@ -41,7 +41,12 @@ public class FacesBufferSizeInitializer implements ServletContainerInitializer {
             return;
         }
 
-        String stage = LOCATOR.getObject(ProjectStage.PROJECT_STAGE_JNDI_NAME);
+        String stage = null;
+        try {
+            stage = locator.getObject(ProjectStage.PROJECT_STAGE_JNDI_NAME);
+        } catch (IllegalStateException e) {
+            log.debug("Project stage is not available in JNDI", e);
+        }
         if (stage == null) {
             stage = ctx.getInitParameter(ProjectStage.PROJECT_STAGE_PARAM_NAME);
         }

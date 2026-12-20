@@ -547,10 +547,12 @@ public class ShrinkWrapManipulator {
                     // first one is the maven rc-3 and later
                     // second one is the pre-rc-3 logger
                     // third one is the "cached from a remote repository ID that is unavailable" INFO message
+                    // fourth one is Open Liberty looking for servlets in test classes that it cannot load
                     new ByteArrayInputStream("""
                             org.apache.maven.impl.resolver.DefaultArtifactDescriptorReader.level=SEVERE
                             org.apache.maven.internal.impl.resolver.DefaultArtifactDescriptorReader.level=SEVERE
                             org.eclipse.aether.internal.impl.DefaultArtifactResolver.level=WARNING
+                            io.openliberty.arquillian.managed.WLPManagedContainer.level=SEVERE
                             """.getBytes()),
                     key -> (oldValue, newValue) -> newValue != null ? newValue : oldValue);
             redirectConsoleLoggingToStdout();

@@ -33,10 +33,5 @@
             <classifier>tests</classifier>
             <optional>true</optional>
         </dependency>
-        <dependency>
-            <groupId>org.eclipse.persistence</groupId>
-            <artifactId>org.eclipse.persistence.jpa.modelgen.processor</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 </project>

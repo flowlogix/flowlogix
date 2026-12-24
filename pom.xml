@@ -15,7 +15,7 @@
     <parent>
         <groupId>com.flowlogix</groupId>
         <artifactId>payara-pom</artifactId>
-        <version>159</version>
+        <version>160</version>
     </parent>
 
     <properties>
@@ -31,7 +31,7 @@
         <japicmp.old.version.pattern>\d+</japicmp.old.version.pattern>
 
         <flowlogix.bom.version>157</flowlogix.bom.version>
-        <depchain.version>136</depchain.version>
+        <depchain.version>137</depchain.version>
     </properties>
 
     <scm>

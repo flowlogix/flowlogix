@@ -15,7 +15,7 @@
     <parent>
         <groupId>com.flowlogix</groupId>
         <artifactId>payara-pom</artifactId>
-        <version>159</version>
+        <version>160</version>
     </parent>
 
     <properties>
@@ -26,8 +26,8 @@
         <payara.start.disable>true</payara.start.disable>
         <japicmp.skip>false</japicmp.skip>
         <flowlogix.bom.version>47</flowlogix.bom.version>
-        <depchain.version>136</depchain.version>
-        <groovy.version>6.0.1</groovy.version>
+        <depchain.version>137</depchain.version>
+        <groovy.version>6.0.2</groovy.version>
     </properties>
 
     <scm>
